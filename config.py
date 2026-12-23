@@ -55,6 +55,7 @@ class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     RATELIMIT_ENABLED = False
+    WTF_CSRF_ENABLED = False
 
 
 class ProductionConfig(Config):
