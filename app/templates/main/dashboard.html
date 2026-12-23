@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - User Management{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Dashboard</h1>
+  <p>Welcome, {{ current_user.name }}.</p>
+  <p class="muted">Your account details will appear here soon.</p>
+
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Log out</button>
+  </form>
+</section>
+{% endblock %}

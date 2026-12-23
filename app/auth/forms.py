@@ -68,3 +68,19 @@ class RegistrationForm(FlaskForm):
     def validate_email(self, field):
         if User.query.filter_by(email=field.data).first() is not None:
             raise ValidationError(DUPLICATE_EMAIL_MESSAGE)
+
+
+class LoginForm(FlaskForm):
+    email = StringField(
+        "Email",
+        filters=[normalize_email],
+        validators=[
+            DataRequired(message="Email is required."),
+            Email(message="Enter a valid email address."),
+            Length(max=255, message="Email must be 255 characters or fewer."),
+        ],
+    )
+    password = PasswordField(
+        "Password",
+        validators=[DataRequired(message="Password is required.")],
+    )
