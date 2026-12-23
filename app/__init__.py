@@ -19,6 +19,11 @@ def create_app(config_name: str | None = None) -> Flask:
         weak_secrets = {"dev-only-change-me", "replace-with-a-long-random-value"}
         if len(secret) < 32 or secret in weak_secrets:
             raise RuntimeError("Set a strong SECRET_KEY in .env before running in production.")
+        base_url = app.config.get("APP_BASE_URL", "")
+        if not base_url.startswith("https://") or len(base_url) <= len("https://"):
+            raise RuntimeError(
+                "Set APP_BASE_URL to your https site URL in .env before running in production."
+            )
 
     db.init_app(app)
     migrate.init_app(app, db)

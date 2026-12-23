@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 from flask import (
+    after_this_request,
     current_app,
     flash,
     redirect,
@@ -16,11 +17,18 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.auth import bp
 from app.auth.forms import (
     DUPLICATE_EMAIL_MESSAGE,
+    ForgotPasswordForm,
     LoginForm,
     OTPForm,
     RegistrationForm,
+    ResetPasswordForm,
 )
 from app.auth.otp import OTPEmailError, issue_otp, otp_matches
+from app.auth.reset import (
+    find_user_by_reset_token,
+    request_password_reset,
+    reset_token_expired,
+)
 from app.extensions import db, limiter
 from app.models import User, utcnow
 
@@ -35,6 +43,11 @@ OTP_INCORRECT_MESSAGE = "Incorrect code. Attempts left: {remaining}."
 OTP_TOO_MANY_MESSAGE = "Too many failed attempts. Request a new code."
 OTP_EXPIRED_MESSAGE = "This verification code has expired. Request a new code."
 OTP_MISSING_MESSAGE = "No active verification code. Request a new code."
+RESET_REQUEST_MESSAGE = (
+    "If an account exists for that email, we sent a password reset link."
+)
+RESET_INVALID_MESSAGE = "This password reset link is invalid or has expired."
+RESET_SUCCESS_MESSAGE = "Your password was reset. Please log in."
 
 
 def safe_next_url(target):
@@ -216,3 +229,63 @@ def resend_otp():
     if next_url:
         target = url_for("auth.verify_otp", next=next_url)
     return redirect(target)
+
+
+@bp.route("/forgot-password", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
+def forgot_password():
+    form = ForgotPasswordForm()
+
+    if form.validate_on_submit():
+        request_password_reset(form.email.data)
+        flash(RESET_REQUEST_MESSAGE, "info")
+        return redirect(url_for("auth.forgot_password"))
+
+    return render_template("auth/forgot_password.html", form=form)
+
+
+@bp.route("/reset-password/<token>", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])
+def reset_password(token):
+    @after_this_request
+    def add_reset_headers(response):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "same-origin"
+        return response
+
+    user = find_user_by_reset_token(token)
+    if user is None:
+        return render_template(
+            "auth/reset_password.html",
+            form=None,
+            token=token,
+            invalid=True,
+            message=RESET_INVALID_MESSAGE,
+        )
+
+    if reset_token_expired(user):
+        user.reset_token_hash = None
+        user.reset_token_expires_at = None
+        db.session.commit()
+        return render_template(
+            "auth/reset_password.html",
+            form=None,
+            token=token,
+            invalid=True,
+            message=RESET_INVALID_MESSAGE,
+        )
+
+    form = ResetPasswordForm()
+
+    if form.validate_on_submit():
+        user.set_password(form.password.data)
+        user.reset_token_hash = None
+        user.reset_token_expires_at = None
+        user.session_version = (user.session_version or 0) + 1
+        db.session.commit()
+        flash(RESET_SUCCESS_MESSAGE, "success")
+        return redirect(url_for("auth.login"))
+
+    return render_template(
+        "auth/reset_password.html", form=form, token=token, invalid=False
+    )

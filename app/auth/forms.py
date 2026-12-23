@@ -25,6 +25,25 @@ def normalize_email(value):
     return value.strip().lower()
 
 
+def password_strength(form, field):
+    password = field.data or ""
+    if not any(char.isalpha() for char in password):
+        raise ValidationError("Password must contain at least one letter.")
+    if not any(char.isdigit() for char in password):
+        raise ValidationError("Password must contain at least one number.")
+
+
+PASSWORD_VALIDATORS = [
+    DataRequired(message="Password is required."),
+    Length(
+        min=8,
+        max=128,
+        message="Password must be between 8 and 128 characters.",
+    ),
+    password_strength,
+]
+
+
 class RegistrationForm(FlaskForm):
     name = StringField(
         "Name",
@@ -49,14 +68,7 @@ class RegistrationForm(FlaskForm):
     )
     password = PasswordField(
         "Password",
-        validators=[
-            DataRequired(message="Password is required."),
-            Length(
-                min=8,
-                max=128,
-                message="Password must be between 8 and 128 characters.",
-            ),
-        ],
+        validators=PASSWORD_VALIDATORS,
     )
     confirm_password = PasswordField(
         "Confirm password",
@@ -65,13 +77,6 @@ class RegistrationForm(FlaskForm):
             EqualTo("password", message="Passwords must match."),
         ],
     )
-
-    def validate_password(self, field):
-        password = field.data or ""
-        if not any(char.isalpha() for char in password):
-            raise ValidationError("Password must contain at least one letter.")
-        if not any(char.isdigit() for char in password):
-            raise ValidationError("Password must contain at least one number.")
 
     def validate_email(self, field):
         if User.query.filter_by(email=field.data).first() is not None:
@@ -101,5 +106,31 @@ class OTPForm(FlaskForm):
         validators=[
             DataRequired(message=OTP_FORMAT_MESSAGE),
             Regexp(r"^\d{6}$", message=OTP_FORMAT_MESSAGE),
+        ],
+    )
+
+
+class ForgotPasswordForm(FlaskForm):
+    email = StringField(
+        "Email",
+        filters=[normalize_email],
+        validators=[
+            DataRequired(message="Email is required."),
+            Email(message="Enter a valid email address."),
+            Length(max=255, message="Email must be 255 characters or fewer."),
+        ],
+    )
+
+
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField(
+        "New password",
+        validators=PASSWORD_VALIDATORS,
+    )
+    confirm_password = PasswordField(
+        "Confirm new password",
+        validators=[
+            DataRequired(message="Please confirm your password."),
+            EqualTo("password", message="Passwords must match."),
         ],
     )
