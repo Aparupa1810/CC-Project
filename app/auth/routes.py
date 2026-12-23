@@ -115,6 +115,9 @@ def login():
             session.clear()
             login_user(user, remember=False)
             if user.is_verified:
+                user.previous_login_at = user.last_login_at
+                user.last_login_at = utcnow()
+                db.session.commit()
                 flash("Login successful.", "success")
                 return redirect(
                     safe_next_url(next_url) or url_for("main.dashboard")
@@ -182,6 +185,8 @@ def verify_otp():
             user.otp_hash = None
             user.otp_expires_at = None
             user.otp_attempts = 0
+            user.previous_login_at = user.last_login_at
+            user.last_login_at = utcnow()
             db.session.commit()
             flash("Email verified successfully.", "success")
             return redirect(next_url or url_for("main.dashboard"))

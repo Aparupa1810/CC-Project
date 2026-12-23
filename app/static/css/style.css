@@ -154,6 +154,20 @@ button:hover {
   color: var(--muted);
 }
 
+.account-details {
+  margin: 0 0 1.5rem;
+}
+
+.account-details dt {
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+
+.account-details dd {
+  margin: 0.25rem 0 0;
+  word-break: break-word;
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 1rem;

@@ -40,6 +40,9 @@ class User(UserMixin, db.Model):
         db.Integer, nullable=False, default=0, server_default="0"
     )
 
+    last_login_at = db.Column(db.DateTime, nullable=True)
+    previous_login_at = db.Column(db.DateTime, nullable=True)
+
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
 

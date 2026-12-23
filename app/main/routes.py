@@ -1,4 +1,4 @@
-from flask import redirect, render_template, url_for
+from flask import make_response, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
 from app.main import bp
@@ -14,4 +14,6 @@ def index():
 def dashboard():
     if not current_user.is_verified:
         return redirect(url_for("auth.verify_otp"))
-    return render_template("main/dashboard.html")
+    response = make_response(render_template("main/dashboard.html"))
+    response.headers["Cache-Control"] = "no-store"
+    return response

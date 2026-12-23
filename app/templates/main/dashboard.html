@@ -6,7 +6,29 @@
 <section class="card">
   <h1>Dashboard</h1>
   <p>Welcome, {{ current_user.name }}.</p>
-  <p class="muted">Your account details will appear here soon.</p>
+
+  <dl class="account-details">
+    <dt>Name</dt>
+    <dd>{{ current_user.name }}</dd>
+
+    <dt>Email</dt>
+    <dd>{{ current_user.email }}</dd>
+
+    <dt>Verification status</dt>
+    <dd>{{ "Verified" if current_user.is_verified else "Not verified" }}</dd>
+
+    <dt>Member since</dt>
+    <dd>{{ current_user.created_at.strftime("%Y-%m-%d %H:%M:%S") }} UTC</dd>
+
+    <dt>Previous login</dt>
+    <dd>
+      {% if current_user.previous_login_at %}
+        {{ current_user.previous_login_at.strftime("%Y-%m-%d %H:%M:%S") }} UTC
+      {% else %}
+        This is your first login
+      {% endif %}
+    </dd>
+  </dl>
 
   <form method="post" action="{{ url_for('auth.logout') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
