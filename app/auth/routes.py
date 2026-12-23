@@ -67,6 +67,7 @@ def safe_next_url(target):
 
 
 @bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def register():
     form = RegistrationForm()
 

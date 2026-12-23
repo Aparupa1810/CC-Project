@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Server error - User Management{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Server error</h1>
+  <p class="muted">Something went wrong. Please try again later.</p>
+  <p><a href="{{ url_for('main.index') }}">Back to home</a></p>
+</section>
+{% endblock %}

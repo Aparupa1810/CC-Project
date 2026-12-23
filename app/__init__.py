@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, render_template, request
 from config import CONFIGS
 from app.extensions import csrf, db, limiter, login_manager, migrate
 
@@ -53,5 +53,40 @@ def create_app(config_name: str | None = None) -> Flask:
         except (ValueError, AttributeError):
             return None
         return None
+
+    sensitive_endpoints = {
+        "auth.login",
+        "auth.register",
+        "auth.verify_otp",
+        "auth.forgot_password",
+        "auth.reset_password",
+        "main.dashboard",
+    }
+
+    @app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        if request.endpoint in sensitive_endpoints:
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.errorhandler(400)
+    def bad_request(error):
+        return render_template("errors/400.html"), 400
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(429)
+    def too_many_requests(error):
+        return render_template("errors/429.html"), 429
+
+    @app.errorhandler(500)
+    def server_error(error):
+        db.session.rollback()
+        return render_template("errors/500.html"), 500
 
     return app
