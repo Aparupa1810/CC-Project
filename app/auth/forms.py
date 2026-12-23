@@ -1,10 +1,18 @@
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
+from wtforms.validators import (
+    DataRequired,
+    Email,
+    EqualTo,
+    Length,
+    Regexp,
+    ValidationError,
+)
 
 from app.models import User
 
 DUPLICATE_EMAIL_MESSAGE = "An account with this email already exists."
+OTP_FORMAT_MESSAGE = "Enter a 6-digit code."
 
 
 def strip_text(value):
@@ -83,4 +91,15 @@ class LoginForm(FlaskForm):
     password = PasswordField(
         "Password",
         validators=[DataRequired(message="Password is required.")],
+    )
+
+
+class OTPForm(FlaskForm):
+    code = StringField(
+        "Verification code",
+        filters=[strip_text],
+        validators=[
+            DataRequired(message=OTP_FORMAT_MESSAGE),
+            Regexp(r"^\d{6}$", message=OTP_FORMAT_MESSAGE),
+        ],
     )

@@ -51,15 +51,19 @@ def test_login_success_with_mixed_case_email(app, client):
         assert db.session.get(User, 1).session_version == 0
 
 
-def test_unverified_user_can_log_in(app, client):
+def test_unverified_user_must_verify_email(app, client, sent_emails):
     with app.app_context():
         create_user(verified=False)
 
     response = post_login(client)
 
     assert response.status_code == 302
-    assert response.headers["Location"] == "/dashboard"
-    assert client.get("/dashboard").status_code == 200
+    assert response.headers["Location"] == "/verify-email"
+    assert len(sent_emails) == 1
+
+    response = client.get("/dashboard")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/verify-email"
 
 
 def test_login_rejects_wrong_password(app, client):

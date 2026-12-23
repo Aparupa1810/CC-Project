@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Verify your email - User Management{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Verify your email</h1>
+  <p class="muted">Enter the 6-digit code we sent to your email address.</p>
+
+  <form method="post" action="{{ url_for('auth.verify_otp') }}" novalidate>
+    {{ form.hidden_tag() }}
+    {% if next %}
+      <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+
+    <div class="form-group">
+      {{ form.code.label }}
+      {{ form.code(type="text", inputmode="numeric", autocomplete="one-time-code", autofocus=true) }}
+      {% if form.code.errors %}
+        <ul class="field-errors">
+          {% for error in form.code.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <button type="submit">Verify email</button>
+  </form>
+
+  <form method="post" action="{{ url_for('auth.resend_otp') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Send a new code</button>
+  </form>
+</section>
+{% endblock %}
