@@ -59,9 +59,31 @@ def engine_options(url: str) -> dict:
     return options
 
 
+def _base_url() -> str:
+    """Site address used in email links (for example password reset).
+
+    APP_BASE_URL wins. If it is not set on Vercel, use the Vercel system
+    variables that hold the public site domain, so links are not localhost.
+    """
+    url = (os.getenv("APP_BASE_URL") or "").strip().rstrip("/")
+    vercel_host = (
+        os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or os.getenv("VERCEL_URL") or ""
+    ).strip()
+    is_local = url.startswith("http://localhost") or url.startswith(
+        "http://127.0.0.1"
+    )
+    if url and not (is_local and vercel_host):
+        return url
+    if vercel_host:
+        if not vercel_host.startswith("http"):
+            vercel_host = "https://" + vercel_host
+        return vercel_host.rstrip("/")
+    return url or "http://localhost:5000"
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
-    APP_BASE_URL = os.getenv("APP_BASE_URL", "http://localhost:5000").rstrip("/")
+    APP_BASE_URL = _base_url()
 
     SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
