@@ -1,7 +1,7 @@
 import os
 
 from flask import Flask, render_template, request
-from config import CONFIGS
+from config import CONFIGS, engine_options
 from app.extensions import csrf, db, limiter, login_manager, migrate
 
 
@@ -13,6 +13,9 @@ def create_app(config_name: str | None = None) -> Flask:
         raise ValueError(f"Unknown APP_ENV: {name}")
 
     app.config.from_object(CONFIGS[name])
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = engine_options(
+        app.config["SQLALCHEMY_DATABASE_URI"]
+    )
 
     if name == "production":
         secret = app.config.get("SECRET_KEY", "")
@@ -23,6 +26,23 @@ def create_app(config_name: str | None = None) -> Flask:
         if not base_url.startswith("https://") or len(base_url) <= len("https://"):
             raise RuntimeError(
                 "Set APP_BASE_URL to your https site URL in .env before running in production."
+            )
+        mail_server = (app.config.get("MAIL_SERVER") or "").strip()
+        mail_sender = (app.config.get("MAIL_DEFAULT_SENDER") or "").strip()
+        sender_address = mail_sender.rsplit("<", 1)[-1].rstrip(">").strip()
+        if not mail_server or mail_server.lower() == "localhost":
+            raise RuntimeError(
+                "Set MAIL_SERVER (not localhost) in .env before running in production."
+            )
+        if not sender_address or sender_address.lower().endswith("@example.test"):
+            raise RuntimeError(
+                "Set MAIL_DEFAULT_SENDER (not @example.test) in .env before running in production."
+            )
+        if not (app.config.get("MAIL_USERNAME") or "").strip() or not (
+            app.config.get("MAIL_PASSWORD") or ""
+        ).strip():
+            raise RuntimeError(
+                "Set MAIL_USERNAME and MAIL_PASSWORD in .env before running in production."
             )
 
     db.init_app(app)

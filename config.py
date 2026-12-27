@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy.pool import NullPool
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -10,10 +11,31 @@ load_dotenv(BASE_DIR / ".env")
 def _database_url() -> str:
     url = os.getenv("DATABASE_URL", "sqlite:///app.db")
     if url.startswith("postgres://"):
-        return "postgresql+psycopg://" + url[len("postgres://"):]
-    if url.startswith("postgresql://"):
-        return "postgresql+psycopg://" + url[len("postgresql://"):]
+        url = "postgresql+psycopg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    if url.startswith("postgresql+psycopg://") and "pgbouncer=" in url:
+        # Supabase URLs for other clients can include ?pgbouncer=true.
+        # psycopg does not know this option, so remove it.
+        from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+        parts = urlsplit(url)
+        query = [(k, v) for k, v in parse_qsl(parts.query) if k != "pgbouncer"]
+        url = urlunsplit(parts._replace(query=urlencode(query)))
     return url
+
+
+def engine_options(url: str) -> dict:
+    options = {"pool_pre_ping": True}
+    if url.startswith("postgresql"):
+        # The Supabase transaction pooler (port 6543) does not support
+        # prepared statements, so turn them off for psycopg.
+        if ":6543" in url:
+            options["connect_args"] = {"prepare_threshold": None}
+        if os.getenv("VERCEL"):
+            # Serverless functions must not keep a pool of open connections.
+            options["poolclass"] = NullPool
+    return options
 
 
 class Config:
@@ -22,7 +44,6 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
@@ -40,12 +61,15 @@ class Config:
     OTP_RESEND_COOLDOWN_SECONDS = int(os.getenv("OTP_RESEND_COOLDOWN_SECONDS", "60"))
     RESET_TOKEN_EXPIRY_MINUTES = int(os.getenv("RESET_TOKEN_EXPIRY_MINUTES", "30"))
 
+    # Email (SMTP: Gmail with an App Password, or local Mailpit).
+    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", "no-reply@example.test")
+
+    # SMTP settings.
     MAIL_SERVER = os.getenv("MAIL_SERVER", "localhost")
     MAIL_PORT = int(os.getenv("MAIL_PORT", "1025"))
     MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "false").lower() == "true"
     MAIL_USERNAME = os.getenv("MAIL_USERNAME", "")
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
-    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", "no-reply@example.test")
 
 
 class DevelopmentConfig(Config):

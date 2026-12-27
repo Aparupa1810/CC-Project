@@ -1,18 +1,4 @@
-:root {
-  --bg: #f3f4f6;
-  --surface: #ffffff;
-  --text: #111827;
-  --muted: #4b5563;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --border: #d1d5db;
-  --danger-bg: #fee2e2;
-  --danger-text: #991b1b;
-  --success-bg: #dcfce7;
-  --success-text: #166534;
-  --info-bg: #dbeafe;
-  --info-text: #1e40af;
-}
+/* Visual style copied from CC-Project (Student Portal). */
 
 * {
   box-sizing: border-box;
@@ -20,160 +6,136 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--bg);
-}
-
-.container {
-  width: min(100% - 2rem, 44rem);
-  margin-inline: auto;
+  font: 16px/1.5 Verdana, sans-serif;
+  background: #e8eef2;
+  color: #14283c;
 }
 
 .site-header {
-  background: #111827;
+  background: #14466b;
   color: #ffffff;
-  padding: 1rem 0;
-}
-
-.site-header .container {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  padding: 14px 24px;
+  font-weight: bold;
 }
 
 .brand {
   color: #ffffff;
-  font-weight: 700;
   text-decoration: none;
 }
 
 main.container {
-  padding: 2rem 0 3rem;
+  max-width: 420px;
+  margin: 40px auto;
+  background: #ffffff;
+  padding: 28px;
+  border-top: 6px solid #e0a100;
 }
 
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  padding: 1.5rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
 }
 
 h1 {
-  margin-top: 0;
-  font-size: 1.5rem;
+  font: 600 28px Georgia, serif;
+  margin: 0 0 16px;
 }
 
 .form-group {
-  margin-bottom: 1rem;
+  margin: 0;
 }
 
 label {
   display: block;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.field-errors {
-  margin: 0.25rem 0 0;
-  padding-left: 1.1rem;
-  color: var(--danger-text);
-  font-size: 0.9rem;
+  margin: 12px 0;
 }
 
 input[type="email"],
 input[type="password"],
 input[type="text"],
-button {
+input[type="number"] {
+  display: block;
   width: 100%;
+  margin-top: 4px;
+  padding: 9px;
   font: inherit;
-  border-radius: 0.375rem;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #789;
+  border-radius: 0;
 }
 
-input[type="email"],
-input[type="password"],
-input[type="text"] {
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--border);
-  background: #ffffff;
+button {
+  margin-top: 10px;
+  padding: 10px 18px;
+  font: inherit;
+  background: #14466b;
+  color: #ffffff;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0f3552;
 }
 
 input:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid rgba(29, 78, 216, 0.35);
+  outline: 3px solid rgba(20, 70, 107, 0.4);
   outline-offset: 2px;
 }
 
-button {
-  padding: 0.625rem 0.75rem;
-  border: 0;
-  background: var(--accent);
-  color: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-button:hover {
-  background: var(--accent-hover);
+a {
+  color: #14466b;
 }
 
 .flash-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: 0 0 10px;
 }
 
-.flash {
-  padding: 0.75rem 1rem;
-  border-radius: 0.375rem;
-  margin-bottom: 0.5rem;
+.flash,
+.msg {
+  background: #fff3cc;
+  color: inherit;
+  padding: 10px;
+  margin: 0 0 10px;
+  border-radius: 0;
 }
 
-.flash-error,
-.flash-danger {
-  background: var(--danger-bg);
-  color: var(--danger-text);
-}
-
-.flash-success {
-  background: var(--success-bg);
-  color: var(--success-text);
-}
-
-.flash-info,
-.flash-message {
-  background: var(--info-bg);
-  color: var(--info-text);
+.field-errors {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  color: #991b1b;
+  font-size: 0.9rem;
 }
 
 .muted {
-  color: var(--muted);
+  color: #567;
 }
 
 .account-details {
-  margin: 0 0 1.5rem;
+  margin: 0 0 16px;
 }
 
 .account-details dt {
-  font-weight: 600;
-  margin-top: 0.75rem;
+  color: #567;
+  margin-top: 12px;
 }
 
 .account-details dd {
-  margin: 0.25rem 0 0;
+  margin: 0;
   word-break: break-word;
 }
 
 @media (max-width: 480px) {
-  .card {
-    padding: 1rem;
-  }
-
   main.container {
-    padding-top: 1.25rem;
+    margin: 20px 12px;
+    padding: 20px;
   }
 }

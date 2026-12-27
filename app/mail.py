@@ -5,6 +5,11 @@ from flask import current_app
 
 
 def send_email(to: str, subject: str, body: str) -> None:
+    """Send a plain-text email with SMTP (Gmail in production, Mailpit locally).
+
+    Raises OSError when the email cannot be sent. smtplib errors are OSError
+    subclasses, so callers keep the same error handling.
+    """
     message = EmailMessage()
     message["From"] = current_app.config["MAIL_DEFAULT_SENDER"]
     message["To"] = to
