@@ -8,12 +8,33 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def _encode_password(url: str) -> str:
+    """Percent-encode special characters in the password.
+
+    A raw '@' or '#' in the password breaks URL parsing, so the host is read
+    with part of the password in it. This keeps already-encoded values intact.
+    """
+    from urllib.parse import quote, urlsplit, urlunsplit
+
+    parts = urlsplit(url)
+    if "@" not in parts.netloc:
+        return url
+    userinfo, host = parts.netloc.rsplit("@", 1)
+    if ":" not in userinfo:
+        return url
+    user, password = userinfo.split(":", 1)
+    user = quote(user, safe="%")
+    password = quote(password, safe="%")
+    return urlunsplit(parts._replace(netloc=f"{user}:{password}@{host}"))
+
+
 def _database_url() -> str:
     url = os.getenv("DATABASE_URL", "sqlite:///app.db")
     if url.startswith("postgres://"):
         url = "postgresql+psycopg://" + url[len("postgres://"):]
     elif url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    url = _encode_password(url)
     if url.startswith("postgresql+psycopg://") and "pgbouncer=" in url:
         # Supabase URLs for other clients can include ?pgbouncer=true.
         # psycopg does not know this option, so remove it.
